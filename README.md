@@ -29,6 +29,7 @@ If it says the computer must **restart**, press **Enter** and sign in again. Set
 2. Open the Start menu and click **Ubuntu**.
 3. Wait 5 seconds. The USBasp connects by itself.
 4. Test it: `avrdude -c usbasp -p m328p`
+5. Your labs are in the **robotics_labs** folder: `cd robotics_labs`
 
 ## If something goes wrong
 
@@ -43,7 +44,8 @@ If it says the computer must **restart**, press **Enter** and sign in again. Set
 **What it installs:**
 
 - WSL and Ubuntu.
-- `gcc-avr`, `avr-libc`, `binutils-avr`, `avrdude`, `gdb-avr` and `make`.
+- `gcc-avr`, `avr-libc`, `binutils-avr`, `avrdude`, `gdb-avr`, `make` and `git`.
+- The class labs: [robotics_labs](https://github.com/capnkeith/robotics_labs) is cloned into `~/robotics_labs` in Ubuntu. If that folder already exists, it is left alone.
 - [usbipd-win](https://github.com/dorssel/usbipd-win), with a rule that allows sharing the USBasp (`16c0:05dc`).
 - A udev rule in Ubuntu, so the kids don't need `sudo`.
 - A scheduled task called **USBasp to WSL**. It runs at every sign-in, for every user. It starts a hidden helper that attaches the USBasp whenever it is plugged in and Ubuntu is running.

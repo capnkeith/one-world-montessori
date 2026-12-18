@@ -5,6 +5,7 @@
 #  (copy the command there, paste into PowerShell, press Enter). Click "Yes" when Windows asks.
 #  It installs: WSL + Ubuntu, avr-gcc, avrdude, usbipd-win, and a hidden
 #  helper that connects the USBasp to Ubuntu automatically, every time.
+#  It also clones github.com/capnkeith/robotics_labs into ~/robotics_labs.
 #  Safe to run again: it skips anything that is already done.
 #
 #  Logs: %TEMP%\avr-setup.log (everything, including the Linux output)
@@ -397,7 +398,7 @@ fi
 echo "Downloading the AVR tools"
 APT="-o DPkg::Lock::Timeout=600 -o Dpkg::Use-Pty=0 -y"
 for TRY in 1 2 3; do   # retry: school Wi-Fi drops out
-  apt-get $APT update && apt-get $APT install gcc-avr binutils-avr avr-libc avrdude gdb-avr make usbutils && break
+  apt-get $APT update && apt-get $APT install gcc-avr binutils-avr avr-libc avrdude gdb-avr make usbutils git && break
   [ $TRY = 3 ] && { echo 'Download failed 3 times'; exit 1; }
   echo 'Download problem - trying again in 15 seconds...'; sleep 15
 done
@@ -414,6 +415,22 @@ avr-gcc -mmcu=atmega328p -Os "$T/a.c" -o "$T/a.elf"
 avr-objcopy -O ihex "$T/a.elf" "$T/a.hex"
 rm -rf "$T"
 echo "AVR-COMPILER-OK"
+
+# The class labs, in the pupil's Linux home folder. Left alone if already there.
+# A failed download doesn't stop the setup: running the installer again retries it.
+H="$(getent passwd "$U" | cut -d: -f6)"
+if [ -d "$H/robotics_labs" ]; then
+  echo "LABS-OK robotics_labs is already there"
+else
+  echo "Downloading the robotics labs"
+  for TRY in 1 2 3; do
+    if sudo -u "$U" -H git clone -q https://github.com/capnkeith/robotics_labs.git "$H/robotics_labs"; then
+      echo "LABS-OK robotics_labs downloaded"; break
+    fi
+    rm -rf "$H/robotics_labs"
+    [ $TRY = 3 ] && echo "LABS-FAILED" || sleep 10
+  done
+fi
 
 # Ubuntu's own first-start setup, done now with no questions.
 if [ -x /usr/lib/wsl/wsl-setup ]; then echo "Finishing Ubuntu setup"; /usr/lib/wsl/wsl-setup < /dev/null || true; fi
@@ -432,6 +449,9 @@ $lxss = Get-ChildItem "HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss" -Er
 if ($lxss) { Set-ItemProperty $lxss.PSPath -Name RunOOBE -Value 0 }
 if ($r.Code -eq 10) { & wsl.exe --terminate $Distro | Out-Null }   # apply new settings
 Show-Done "avr-gcc, avrdude and friends installed" $r.Took
+$labsOk = $r.Output -match "LABS-OK"
+if ($labsOk) { Show-Done "robotics_labs is in your Ubuntu home folder" ([TimeSpan]::Zero) }
+else { Write-Host "  The robotics labs did not download. Run the install command again later." -ForegroundColor Yellow }
 
 # Start the USBasp helper now (it also starts by itself at every sign-in).
 $running = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
@@ -476,13 +496,14 @@ if (Wait-ForUsbasp "Plug it in to test it.") {
 }
 
 Write-Progress -Id 1 -Activity "AVR setup" -Completed
-Add-Log "===== finished $(Get-Date) usbOk=$usbOk"
+Add-Log "===== finished $(Get-Date) usbOk=$usbOk labsOk=$labsOk"
 Write-Host ""
 Write-Host "  =============================================" -ForegroundColor Green
 Write-Host "     ALL DONE!" -ForegroundColor Green
 Write-Host "  =============================================" -ForegroundColor Green
 Write-Host ""
 Write-Host "  To start: open the Start menu and click 'Ubuntu'."
+Write-Host "  Your labs are in:      ~/robotics_labs     (cd robotics_labs)"
 Write-Host "  Test the programmer:   avrdude -c usbasp -p m328p"
 Write-Host ""
 Wait-Enter "  Press Enter to close"
