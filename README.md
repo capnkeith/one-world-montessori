@@ -1,6 +1,8 @@
 # Set up AVR programming
 
-Do this **once** on your computer.
+Do this **once** on your computer. It takes about 5 minutes (plus one restart on a new computer).
+
+**0.** **Plug your USBasp into the computer.** Setup tests it at the end.
 
 **1.** Copy this command. Click the copy button on the right side of the box:
 
@@ -14,10 +16,10 @@ iwr -useb https://raw.githubusercontent.com/capnkeith/one-world-montessori/avr-s
 
 **4.** If Windows asks *"Do you want to allow this app to make changes?"*, click **Yes**.
 
-**5.** Wait about 10 minutes and don't close the window.
-If it says the computer must **restart**, press **Enter** and sign in again. Setup finishes by itself.
+**5.** Watch the progress bar and read the fun facts while you wait. Don't close the window.
+If it says the computer must **restart**, press **Enter** and sign in again. Setup carries on by itself about 10 seconds after you sign in.
 
-**6.** When you see **ALL DONE!**, you are finished.
+**6.** When you see **ALL DONE!** and **USBasp works!**, you are finished.
 
 ---
 
@@ -50,7 +52,7 @@ If it says the computer must **restart**, press **Enter** and sign in again. Set
 
 - **Who needs what:** WSL is installed separately for each Windows user. The usbipd and task parts are set up once for the whole computer. If a child isn't an administrator, a teacher types the admin password at the Yes prompt.
 - **Ubuntu account:** if Ubuntu has no account yet, the installer creates one named after the Windows user. It has no password and can use `sudo` without one, so the kids are never stopped by a password prompt.
-- **Logs:** `%TEMP%\avr-setup.log` (and `avr-setup-admin.log`).
+- **Logs:** `%TEMP%\avr-setup.log` has everything, including the Linux output. The part that needs administrator rights goes to `%TEMP%\avr-setup-admin.log`.
 - **Things it can't fix:** virtualization turned off in the BIOS, or a school network that blocks GitHub, winget or `archive.ubuntu.com`.
 - **Why the command downloads first:** it saves the script to a file and runs it with `-ExecutionPolicy Bypass`. Windows Defender can silently stop `iwr | iex`, and a new Windows PC refuses to run downloaded scripts by default.
 
